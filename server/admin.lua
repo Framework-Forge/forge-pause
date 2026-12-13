@@ -22,6 +22,21 @@ end
 local allowed = PauseAdmin.allowed
 local function snapshot() return { settings = PauseSettings.copy(current), revision = revision } end
 
+exports('CanOpenForgeBossPanel', function(source)
+    return GetInvokingResource() == 'forge-boss' and type(source) == 'number'
+        and source > 0 and allowed(source)
+end)
+
+pr_lib.addCommand(Config.Admin.command, {
+    help = 'Abrir a administração do Forge Pause',
+    canAccess = allowed,
+    suggestionAccess = allowed,
+}, function(source)
+    if source > 0 and allowed(source) then
+        TriggerClientEvent('forge-pause:client:openAdminCommand', source)
+    end
+end)
+
 pr_lib.callback.register('forge-pause:settings', function(source)
     local result = snapshot()
     result.admin = allowed(source) == true

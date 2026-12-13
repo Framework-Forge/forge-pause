@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 let config = {}, preferences = {}, game = {}, player = {}, currentPage = 'home';
 const titles = { home: 'Visão geral', profile: 'Seu personagem', settings: 'Configurações', 'settings.interface': 'Interface', 'settings.audio': 'Áudio', 'settings.camera': 'Câmera', 'settings.graphics': 'Gráficos', 'settings.display': 'Tela', 'settings.keys': 'Teclas & mouse', rules: 'Ajuda & regras', map: 'Mapa da cidade' };
 Object.assign(titles, { 'settings.controller': 'Controle', 'settings.presets': 'Predefinições', 'settings.game': 'Jogo', 'settings.voice': 'Voz & rádio', 'settings.hud': 'HUD & mira', 'settings.filters': 'Filtros' });
-titles.admin='Administração do Forge Pause';
+titles.admin='Administração do Muquifo Pause';
 const symbols = { profile: '◈', map: '◎', settings: '⚙', rules: '≡' };
 const descriptions = { profile: 'Sua identidade na cidade', map: 'Encontre seu próximo destino', settings: 'Ajuste sua experiência', rules: 'Tudo para viver sua história' };
 document.querySelectorAll('nav [data-page]').forEach(button => {
@@ -153,7 +153,13 @@ function render() {
   } else if (group === 'keys') {
     for (const row of game.keys || []) readonly(row.label, row.value, 'Atalho atual do GTA');
     menu.append(text('p', 'Os atalhos globais e a sensibilidade do mouse são protegidos pelo jogo. Esta interface consulta os valores atuais.', 'limit-note'));
-  } else if (currentPage === 'rules') config.rules.forEach((rule, i) => menu.append(text('article', String(i + 1).padStart(2, '0') + '  ' + rule, 'rule')));
+  } else if (currentPage === 'rules') {
+    const keysButton = document.createElement('button'); keysButton.type = 'button'; keysButton.className = 'sub-action keys-open';
+    keysButton.append(text('strong', 'Teclas'), text('small', 'Todas as teclas usadas na cidade'), text('b', '›'));
+    keysButton.addEventListener('click', () => window.ForgeKeys?.open(config.keybinds));
+    menu.append(keysButton);
+    config.rules.forEach((rule, i) => menu.append(text('article', String(i + 1).padStart(2, '0') + '  ' + rule, 'rule')));
+  }
   else if (currentPage === 'profile') {
     readonly('Nome', player.name, 'Identidade do personagem'); readonly('Passaporte', '#' + player.id, 'ID no servidor'); readonly('Profissão', player.job, 'Informação da framework');
   }
@@ -223,6 +229,6 @@ window.addEventListener('message', event => {
   if (event.data?.action === 'open') show(event.data);
   if (event.data?.action === 'adminOpen') page('admin');
   if (event.data?.action === 'config' && !document.body.hidden) { applyConfig(event.data.config); if(currentPage!=='admin')page(currentPage); }
-  if (event.data?.action === 'close') { window.ForgeAdmin?.forceClose();document.body.hidden = true; document.body.classList.remove('map3d', 'map-open', 'settings-open','admin-open'); }
+  if (event.data?.action === 'close') { window.ForgeKeys?.close(); window.ForgeAdmin?.forceClose();document.body.hidden = true; document.body.classList.remove('map3d', 'map-open', 'settings-open','admin-open'); }
 });
-if (preview) show({ config: { name: 'FORGE ROLEPLAY', theme: {}, map: { mode: 'image', image: 'assets/map.webp' }, admin: true, links: [], rules: ['Respeite os outros jogadores e a equipe.'], filters: [{ label: 'Original', value: 'none' }] }, preferences: { scale: 100, strength: 50, filter: 'none', options: { pedCam: 1, vehCam: 1, radio: 60, call: 60, radar: true, hud: true, lod: 1, lights: 'normal', budget: 'normal' } }, game: { voice: true, resolution: '1920 × 1080', keys: [{ label: 'Avançar', value: 'W' }], profiles: {} }, player: { name: 'Alex Morgan', id: 128, job: 'Cidadão', cash: 1250, bank: 42800 } });
+if (preview) show({ config: { name: 'MUQUIFO', theme: {}, map: { mode: 'image', image: 'assets/map.webp' }, admin: true, links: [], rules: ['Respeite os outros jogadores e a equipe.'], filters: [{ label: 'Original', value: 'none' }] }, preferences: { scale: 100, strength: 50, filter: 'none', options: { pedCam: 1, vehCam: 1, radio: 60, call: 60, radar: true, hud: true, lod: 1, lights: 'normal', budget: 'normal' } }, game: { voice: true, resolution: '1920 × 1080', keys: [{ label: 'Avançar', value: 'W' }], profiles: {} }, player: { name: 'Alex Morgan', id: 128, job: 'Cidadão', cash: 1250, bank: 42800 } });

@@ -1,4 +1,22 @@
 ForgeMap = {}
+-- Muquifo: nome real dos blips nativos, enviado por @pr_bridge/bridge/blip_names.lua
+-- de cada recurso. Sem isso o mapa so conhece o icone e usa o nome do catalogo.
+local blipNames = {} -- [handle] = { name = 'Quartel de Davis', resource = 'muquifo-jobs' }
+AddEventHandler('pr_bridge:blipName', function(blip, name, resource)
+    blip = tonumber(blip)
+    if not blip then return end
+    if type(name) ~= 'string' or name == '' then blipNames[blip] = nil return end
+    blipNames[blip] = { name = name:sub(1, 80), resource = resource }
+end)
+AddEventHandler('onClientResourceStop', function(resource)
+    for blip, info in pairs(blipNames) do
+        if info.resource == resource then blipNames[blip] = nil end
+    end
+end)
+CreateThread(function()
+    Wait(1000)
+    TriggerEvent('pr_bridge:blipNames:request')
+end)
 local camera, origin, target, distance, heading
 local sessionToken, sequence = nil, 0
 local returningToken,returningTicket
@@ -42,7 +60,10 @@ local function clearView()
     if SetFogVolumeRenderDisabled then SetFogVolumeRenderDisabled(true) end
 end
 
+local viewingCayo = false
 local function update()
+    viewingCayo = (target.x-4840)^2 + (target.y+5170)^2 < 2000^2
+    if viewingCayo then distance = math.min(distance, 2000.0) end
     local angle = math.rad(heading)
     local radius = distance * math.cos(math.rad(pitch))
     local x,y,z=target.x+math.sin(angle)*radius,target.y-math.cos(angle)*radius,target.z+distance*math.sin(math.rad(pitch))
@@ -126,7 +147,7 @@ function ForgeMap.start()
                     local ground
                     if PauseMapGround then ground=PauseMapGround.height(b) else ground=(b.z or 30)+0.15 end
                     local visible,x,y=false
-                    if ground then visible,x,y=project(b.x,b.y,ground) end
+                    if ground and (not viewingCayo or (b.x-target.x)^2+(b.y-target.y)^2 < 3200^2) then visible,x,y=project(b.x,b.y,ground) end
                     if visible then projected[#projected+1]={id=i,x=x,y=y} end
                     local shape=b.zoneShape
                     if shape and shape.mode~='none' and shape.alpha>0 then
@@ -164,6 +185,35 @@ function ForgeMap.start()
     end)
     -- Streaming follows the viewed region without moving the player.
 end
+-- Muquifo: converte um ponto da tela (0..1, relativo a janela) num ponto do
+-- mundo, para o duplo clique em area vazia do mapa 3D marcar o GPS.
+-- Inverso de project(): raio da camera ate o chao (plano no Z do alvo,
+-- refinado com a altura real do terreno quando ela estiver carregada).
+function ForgeMap.pick(sx,sy)
+    if not camera or not pose then return nil end
+    sx,sy=tonumber(sx),tonumber(sy)
+    if not sx or not sy or sx~=sx or sy~=sy or sx<0 or sx>1 or sy<0 or sy>1 then return nil end
+    local tangent=math.tan(math.rad(25.0))
+    local a=(sx-0.5)*2*tangent*GetAspectRatio(false)
+    local b=(0.5-sy)*2*tangent
+    local dx=pose.fx+a*pose.rx+b*pose.ux
+    local dy=pose.fy+a*pose.ry+b*pose.uy
+    local dz=pose.fz+b*pose.uz
+    if dz>-0.01 then return nil end -- raio acima do horizonte: nao toca o chao
+    local planeZ=target.z or 0.0
+    local x,y
+    for _=1,3 do
+        local t=(planeZ-pose.z)/dz
+        if t<=0 then return nil end
+        x,y=pose.x+dx*t,pose.y+dy*t
+        local ok,ground=GetGroundZFor_3dCoord(x,y,1000.0,false)
+        if not ok or math.abs(ground-planeZ)<0.5 then break end
+        planeZ=ground
+    end
+    if not x or math.abs(x)>10000 or math.abs(y)>15000 then return nil end
+    return x,y
+end
+
 function ForgeMap.fly(x,y)
     if not camera then return end
     target.x,target.y=x,y
@@ -183,7 +233,7 @@ function ForgeMap.move(data)
     local mx = (dx * math.cos(angle) - dy * math.sin(angle)) * distance * 0.12
     local my = (dx * math.sin(angle) + dy * math.cos(angle)) * distance * 0.12
     target.x = math.max(-6000, math.min(6500, target.x + mx))
-    target.y = math.max(-5000, math.min(10000, target.y + my))
+    target.y = math.max(-7000, math.min(10000, target.y + my))
     local ok, z = GetGroundZFor_3dCoord(target.x, target.y, 1000.0, false)
     if ok then target.z = z end
     update()
@@ -197,15 +247,20 @@ function ForgeMap.data()
         local zone=GetLabelText(GetNameOfZone(point.x,point.y,point.z))
         point.zone=zone~='NULL' and zone or ''
     end
+    local roadAreas = {}
+    TriggerEvent('forge-pause:collectRoadAreas', function(handles)
+        for _,handle in pairs(handles) do roadAreas[handle] = true end
+    end)
     for sprite = 0, 965 do
         local blip = GetFirstBlipInfoId(sprite)
         local count = 0
         while DoesBlipExist(blip) and count < 200 and #result.blips < 800 do
             local coords = GetBlipInfoIdCoord(blip)
             local managed=(PauseWorldRuntime and PauseWorldRuntime.describe(blip)) or (PauseMapAPI and PauseMapAPI.describe(blip))
-            if not managed and GetBlipInfoIdDisplay(blip) ~= 0 and GetBlipAlpha(blip) > 0 then
+            if not managed and not roadAreas[blip] and GetBlipInfoIdDisplay(blip) ~= 0 and GetBlipAlpha(blip) > 0 then
                 local zone=GetLabelText(GetNameOfZone(coords.x,coords.y,coords.z))
-                result.blips[#result.blips + 1] = { x = coords.x, y = coords.y, z = coords.z, sprite = sprite, color = GetBlipColour(blip), zone=zone~='NULL' and zone or '' }
+                local known = blipNames[blip]
+                result.blips[#result.blips + 1] = { x = coords.x, y = coords.y, z = coords.z, sprite = sprite, color = GetBlipColour(blip), zone=zone~='NULL' and zone or '', name = known and known.name or nil }
             end
             count = count + 1
             blip = GetNextBlipInfoId(sprite)

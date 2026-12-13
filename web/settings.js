@@ -1,7 +1,7 @@
 (() => {
   const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = 'settings.css'; document.head.append(style);
   const workspace = document.createElement('section'); workspace.id = 'settings-workspace'; workspace.hidden = true;
-  const header = document.createElement('header'); header.innerHTML = '<button type="button" id="settings-back">← Voltar</button><span>FORGE / CONFIGURAÇÕES</span><small>VALORES DO JOGO & PREFERÊNCIAS LOCAIS</small>';
+  const header = document.createElement('header'); header.innerHTML = '<button type="button" id="settings-back">← Voltar</button><span>MUQUIFO / CONFIGURAÇÕES</span><small>VALORES DO JOGO & PREFERÊNCIAS LOCAIS</small>';
   const tabs = document.createElement('div'); tabs.className = 'settings-tabs'; tabs.setAttribute('role','tablist');
   const columns = document.createElement('div'); columns.className = 'settings-columns';
   const list = document.createElement('div'); list.className = 'settings-list';
@@ -48,7 +48,7 @@
       const meter=row.querySelector('.segment-bars');if(meter)details.append(meter.cloneNode(true));
       details.append(text('p',setting?.disabled?'Esta integração não está disponível no momento.':'Use as setas laterais ou ← → no teclado para ajustar. As preferências são salvas neste computador.'));
       if(setting?.choices){const choices=document.createElement('div');choices.className='setting-choices';for(const [value,label] of setting.choices){const button=text('button',label);button.classList.toggle('active',String(value)===String(setting.value));button.disabled=setting.disabled;button.addEventListener('click',()=>setting.set(value));choices.append(button);}details.append(choices);}
-      details.append(text('span',setting?.disabled?'INTEGRAÇÃO INDISPONÍVEL':'AJUSTE DO FORGE PAUSE','setting-badge'));
+      details.append(text('span',setting?.disabled?'INTEGRAÇÃO INDISPONÍVEL':'AJUSTE DO MUQUIFO PAUSE','setting-badge'));
     }
   }
   function layout() {

@@ -39,7 +39,7 @@
   let selected=null,catalog={},modelOverrides={},hiddenTypes=new Set(),hits=[],moved=false,startPointer;
   try{hiddenTypes=new Set(JSON.parse(localStorage.getItem('forge-pause:map-hidden')||'[]'));}catch{}
   const known={52:['Loja','Lojas'],361:['Posto de combustível','Postos'],60:['Polícia','Serviços'],61:['Hospital','Serviços'],357:['Garagem','Transporte'],50:['Oficina','Serviços'],73:['Loja de roupas','Lojas'],71:['Barbearia','Lojas'],110:['Ammu-Nation','Lojas'],108:['Banco','Serviços']};
-  const groups={Services:'Serviços',Commerces:'Lojas',Shops:'Lojas',Transport:'Transporte',Emplois:'Trabalhos',Jobs:'Trabalhos',Autres:'Outros'};
+  const groups={Services:'Serviços',Commerces:'Lojas',Shops:'Lojas',Transport:'Transporte',Emplois:'Trabalhos',Jobs:'Trabalhos',Autres:'Outros',Magasins:'Lojas',Loisirs:'Lazer','Métiers':'Trabalhos','Propriétés':'Propriedades','Illégal':'Ilegal'};
   function describe(b){const info=known[b.sprite]||catalog[b.sprite]||['Local · ícone '+b.sprite,'Outros'],custom=modelOverrides[String(b.sprite)];const group=b.group||custom?.group||info[1];return {name:b.name||custom?.name||info[0],group:groups[group]||group};}
   function imageFor(sprite){return modelOverrides[String(sprite)]?.image||('assets/blips/'+sprite+'.png');}
   function visible(b){return modelOverrides[String(b.sprite)]?.disabled!==true&&!hiddenTypes.has(describe(b).group);}
@@ -73,7 +73,7 @@
     const search=document.getElementById('place-search').value.toLocaleLowerCase('pt-BR');
     const list=document.getElementById('places-list');list.replaceChildren();
     let rows=(world.blips||[]).map((b,i)=>({b,i,d:Math.hypot(b.x-world.x,b.y-world.y)})).filter(({b})=>visible(b)&&(describe(b).name+' '+describe(b).group+' '+(b.zone||'')).toLocaleLowerCase('pt-BR').includes(search)).sort((a,b)=>a.d-b.d);
-    if(grouped){const groups=new Map();for(const row of rows){const key=row.b.managedId?row.b.sprite+':'+row.b.name+':'+row.b.group:row.b.sprite;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}rows=[...groups.entries()].map(([key,items])=>{const index=(groupIndex.get(key)||0)%items.length;return {...items[index],items,index,key};});}
+    if(grouped){const groups=new Map();for(const row of rows){const key=row.b.managedId?row.b.sprite+':'+row.b.name+':'+row.b.group:row.b.sprite+':'+describe(row.b).name;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}rows=[...groups.entries()].map(([key,items])=>{const index=(groupIndex.get(key)||0)%items.length;return {...items[index],items,index,key};});}
     rows.forEach(({b,i,d,items,index,key})=>{
       const button=document.createElement('button');button.className='place-row';button.classList.toggle('selected',selected===i);button.dataset.blipId=i;
       const img=document.createElement('img');img.src=imageFor(b.sprite);img.alt='';img.onerror=()=>{img.hidden=true;};button.title=describe(b).name+' · ID '+b.sprite;
@@ -223,7 +223,14 @@
   });
   stage.addEventListener('wheel', e => { if (!['gta', '3d'].includes(mode)) return; e.preventDefault(); if (mode === 'gta') { scale = Math.max(0.08, Math.min(4, scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); draw(); } else move({ zoom: e.deltaY < 0 ? -1 : 1 }); }, { passive: false });
   stage.addEventListener('dblclick', async e => {
-    if (mode !== 'gta' || e.target.closest('button')) return;
+    if (e.target.closest('button')) return;
+    // Muquifo: no mapa 3D o duplo clique em area vazia tambem marca o GPS.
+    if (mode === '3d') {
+      const result = await request('mapPickWaypoint', { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight });
+      if (result?.ok) { waypoint = { x: result.x, y: result.y }; calculateRoute(); }
+      return;
+    }
+    if (mode !== 'gta') return;
     const hit=hitAt(e);if(hit){selectBlip(hit.id,false);await toggleWaypoint(world.blips[hit.id]);return;}
     const b = canvas.getBoundingClientRect(); const px = cx + (e.clientX - b.left - b.width / 2) / scale, py = cy + (e.clientY - b.top - b.height / 2) / scale;
     const p = { x: (px - 1884) * 2.2, y: (3821 - py) * 2.2 };

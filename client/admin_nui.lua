@@ -90,16 +90,45 @@ RegisterNUICallback('adminEnd',function(data,cb)
         TriggerEvent('pr_bridge:ui:context:openExternal',parent.resource,parent.parent,GetCurrentResourceName())
     end
 end)
+local function openAdmin(menu, resource, active)
+    local result=call('forge-pause:admin:get')
+    if active and not active() then return false end
+    if not result.ok then
+        if active then return result.message or 'O servidor recusou a abertura do Forge Pause.' end
+        pr_lib.Notify({title='Muquifo Pause',description=result.message,type='error'})
+        return false
+    end
+    if not PauseMenu.isOpen() and IsNuiFocused() then pr_lib.menu.HideContext(false) end
+    PauseMenu.setAdmin(true)
+    session={parent=type(menu)=='string' and menu or nil,resource=resource}
+    if PauseMenu.isOpen() then SendNUIMessage({action='adminOpen'}) else PauseMenu.open('admin',active) end
+    if PauseMenu.isOpen() then return true end
+    session=nil
+    return false
+end
+
 AddEventHandler('forge-pause:client:openAdminMenu',function(menu,resource)
     local caller=resource or GetInvokingResource()
-    CreateThread(function()
-        local result=call('forge-pause:admin:get')
-        if not result.ok then pr_lib.Notify({title='Forge Pause',description=result.message,type='error'}) return end
-        if not PauseMenu.isOpen() and IsNuiFocused() then pr_lib.menu.HideContext(false) end
-        PauseMenu.setAdmin(true)
-        session={parent=type(menu)=='string' and menu or nil,resource=caller}
-        if PauseMenu.isOpen() then SendNUIMessage({action='adminOpen'}) else PauseMenu.open('admin') end
-        if not PauseMenu.isOpen() then session=nil end
-    end)
+    CreateThread(function() openAdmin(menu,caller) end)
 end)
-RegisterCommand(Config.Admin.command,function() TriggerEvent('forge-pause:client:openAdminMenu') end,false)
+RegisterNetEvent('forge-pause:client:openAdminCommand',function()
+    if source==65535 then openAdmin() end
+end)
+exports('OpenAdminPanel', function(_, active, finish)
+    if GetInvokingResource() ~= 'forge-boss' or active == nil or finish == nil then return false end
+    local function stillActive()
+        local ok, pending = pcall(active)
+        return ok and pending == true
+    end
+    CreateThread(function()
+        Wait(0)
+        if not stillActive() then return end
+        local ok, result = pcall(openAdmin, nil, nil, stillActive)
+        if not ok then
+            print(('[forge-pause] Falha ao abrir a administração pelo Forge Boss: %s'):format(tostring(result)))
+            if PauseMenu.isOpen() then PauseMenu.close() end
+        end
+        pcall(finish, ok and result or false)
+    end)
+    return true
+end)

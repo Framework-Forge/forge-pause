@@ -15,9 +15,21 @@ local function uiPreferences()
     return { scale = preferences.scale, filter = preferences.filter, strength = preferences.strength, options = PauseOptions.values() }
 end
 
+-- Teclas da cidade: mesma fonte da loadscreen (forge-loadscreen/config.json -> keys + keybinds).
+local keybindsCache
+local function uiKeybinds()
+    if keybindsCache then return keybindsCache end
+    local raw = LoadResourceFile('forge-loadscreen', 'config.json')
+    local ok, data = pcall(json.decode, raw or '')
+    if not ok or type(data) ~= 'table' then return { keys = {}, list = {} } end
+    keybindsCache = { keys = type(data.keys) == 'table' and data.keys or {}, list = type(data.keybinds) == 'table' and data.keybinds or {} }
+    return keybindsCache
+end
+
 local function uiConfig()
     return { name = Config.ServerName, subtitle = Config.Subtitle, theme = Config.Theme,
         map = Config.Map, links = Config.Links, rules = Config.Rules, filters = Config.Filters, admin = canAdmin,settingsRevision=settingsRevision,
+        keybinds = uiKeybinds(),
         blipModels = PauseBlipModels and PauseBlipModels.models or {},
         blipColors = pr_lib.fivem and pr_lib.fivem.blips and pr_lib.fivem.blips.listColors() or {} }
 end
@@ -66,25 +78,35 @@ local function close()
     SendNUIMessage({ action = 'close' })
 end
 
-local function open(returnPage)
+local function canOpen()
     if GetGameTimer()<suppressInputUntil then return end
     if not settingsReady then return end
     if opened or nativeMenu or IsPauseMenuActive() or IsNuiFocused() or IsPlayerSwitchInProgress() or IsEntityDead(PlayerPedId()) then return end
-    if not pr_lib.framework.IsPlayerLoaded() then return end
-    nextSessionCheck = GetGameTimer() + 1000
+    return true
+end
+
+local function open(returnPage, active)
+    if not canOpen() or not pr_lib.framework.IsPlayerLoaded() then return end
     local player = pr_lib.framework.GetPlayer() or {}
     local job = pr_lib.framework.GetJobInfo() or {}
-    opened = true
-    PauseEnvironment.hud(true)
-    activePage = type(returnPage)=='string' and returnPage or 'home'
-    PauseOptions.pause()
-    ForgePortrait.start()
-    SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', page=activePage, config = uiConfig(), preferences = uiPreferences(), game = PauseOptions.info(), player = {
+    local page = type(returnPage)=='string' and returnPage or 'home'
+    local payload = { action = 'open', page=page, config = uiConfig(), preferences = uiPreferences(), game = PauseOptions.info(), player = {
         name = player.fullName or GetPlayerName(PlayerId()), id = GetPlayerServerId(PlayerId()),
         job = job.jobLabel or 'Cidadão', cash = pr_lib.framework.GetMoney('cash') or 0,
         bank = pr_lib.framework.GetMoney('bank') or 0
-    } })
+    } }
+    if (active and not active()) or not canOpen() then return end
+    nextSessionCheck = GetGameTimer() + 1000
+    opened = true
+    PauseEnvironment.hud(true)
+    activePage = page
+    PauseOptions.pause()
+    if not active then ForgePortrait.start() end
+    SetNuiFocus(true, true)
+    SendNUIMessage(payload)
+    if active then
+        CreateThread(function() if opened and activePage == page then ForgePortrait.start() end end)
+    end
 end
 
 AddEventHandler('forge-pause:admin:prepare', close)
@@ -189,6 +211,14 @@ RegisterNUICallback('waypoint', function(data, cb)
     if not opened or activePage ~= 'map' or not x or not y or x ~= x or y ~= y or math.abs(x) > 10000 or math.abs(y) > 15000 then cb({ ok = false }) return end
     SetNewWaypoint(x, y)
     cb({ ok = true })
+end)
+-- Muquifo: duplo clique em area vazia do mapa 3D marca o GPS no ponto clicado.
+RegisterNUICallback('mapPickWaypoint', function(data, cb)
+    if not opened or activePage ~= 'map' or type(data) ~= 'table' then cb({ ok = false }) return end
+    local x, y = ForgeMap.pick(data.x, data.y)
+    if not x then cb({ ok = false }) return end
+    SetNewWaypoint(x, y)
+    cb({ ok = true, x = x, y = y })
 end)
 RegisterNUICallback('headshot', function(_,cb)
     if not opened then cb({ok=false}) return end

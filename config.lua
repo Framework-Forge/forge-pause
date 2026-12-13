@@ -1,8 +1,7 @@
 Config = {}
-Config.VersionCheck = true
 
 -- Configuração do administrador. Nenhuma cor ou modo de mapa é salvo pelo jogador.
-Config.ServerName = 'FORGE ROLEPLAY'
+Config.ServerName = 'MUQUIFO'
 Config.Subtitle = 'Sua história começa aqui.'
 Config.Command = 'forgepause'
 Config.Admin = { command = 'pauseadmin', ace = 'forge.pause.admin', inheritAce = 'forge-core.admin' }
@@ -29,7 +28,7 @@ Config.Map = {
     maxPan = 1200.0 -- limita a câmera à região do personagem
 }
 Config.Links = {
-    { label = 'Documentação Forge', url = 'https://framework-forge.github.io/site/' }
+    { label = 'Documentação Muquifo', url = 'https://framework-forge.github.io/site/' }
 }
 Config.Rules = {
     'Respeite os outros jogadores e a equipe.',
@@ -45,4 +44,12 @@ Config.Filters = {
     { label = 'Cores vivas', value = 'rply_saturation' },
     { label = 'Claro', value = 'rply_brightness' },
     { label = 'Vinheta', value = 'rply_vignette' }
+}
+
+-- Muquifo: blips de local fixo (lojas, postos, garagens, empregos...) so aparecem
+-- no MINIMAPA a ate `distance` metros. No mapa grande continuam todos.
+-- Chamados, missoes, rotas de GPS e alertas piscando ficam sempre visiveis.
+Config.MinimapRange = {
+    enabled = true,
+    distance = 500.0,
 }

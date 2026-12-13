@@ -7,7 +7,7 @@ local showList, showModel
 local picking
 
 local function notify(message, kind)
-    pr_lib.Notify({title='Forge Pause · Ícones', description=message, type=kind or 'inform'})
+    pr_lib.Notify({title='Muquifo Pause · Ícones', description=message, type=kind or 'inform'})
 end
 local function context(id, title, options, back)
     Menu.RegisterContext({id=id, title=title, menu=back, options=options,
@@ -27,7 +27,7 @@ local function metadata(model)
         {label='Origem', value=model.original and (model.edited and 'GTA personalizado' or 'Original GTA') or 'Modelo adicionado'},
         {label='Estado', value=model.disabled and 'Excluído/oculto' or 'Visível'},
         {label='Imagem', value=model.image},
-        {label='Uso', value=tonumber(model.id) > 965 and 'Escolha este modelo em Blips criados no mapa; configure um sprite GTA para o minimapa nativo' or 'Ícone disponível para pontos no mapa e aparência deste sprite no Forge Pause'},
+        {label='Uso', value=tonumber(model.id) > 965 and 'Escolha este modelo em Blips criados no mapa; configure um sprite GTA para o minimapa nativo' or 'Ícone disponível para pontos no mapa e aparência deste sprite no Muquifo Pause'},
     }
 end
 local function refresh()
@@ -110,7 +110,7 @@ showModel = function(id)
             onSelect=function()
                 if model.disabled then mutate('restore', id) return showList() end
                 local confirm = Menu.AlertDialog({header='Excluir modelo #' .. id,
-                    content='Ocultar este modelo no mapa e na lista do Forge Pause para todos? Você poderá restaurá-lo no filtro Excluídos. O arquivo original não será apagado.', centered=true, cancel=true})
+                    content='Ocultar este modelo no mapa e na lista do Muquifo Pause para todos? Você poderá restaurá-lo no filtro Excluídos. O arquivo original não será apagado.', centered=true, cancel=true})
                 if confirm == 'confirm' then mutate('delete', id) end
                 showList()
             end},
