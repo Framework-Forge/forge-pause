@@ -4,7 +4,7 @@ lua54 'yes'
 name 'forge-pause'
 author 'Forge'
 description 'Menu de pausa Forge com PR Bridge'
-version '0.1.3'
+version '0.1.5'
 shared_scripts { '@pr_bridge/init.lua', 'config.lua', 'settings.lua', 'blips.lua', 'world_blips.lua', 'map_blips.lua' }
 server_scripts { 'server/admin.lua', 'server/map.lua', 'server/blips.lua', 'server/world_blips.lua', 'server/map_blips.lua' }
 client_scripts { 'client/environment.lua', 'client/map_ground.lua', 'client/map.lua', 'client/portrait.lua', 'client/profile.lua', 'client/options.lua', 'client/blips.lua', 'client/world_blips.lua', 'client/map_blips.lua', 'client/minimap_range.lua', 'client/main.lua', 'client/admin_nui.lua' }

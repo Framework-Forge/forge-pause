@@ -4,7 +4,7 @@ local points,revision,parent={},-1,'forge_pause_admin'
 local draft,editingId,search,page=nil,nil,'',1
 local showList,showPoint,showDraft
 local function notify(message,kind)
-    pr_lib.Notify({title='Muquifo Pause · Blips no mapa',description=message,type=kind or 'inform'})
+    pr_lib.Notify({title='Forge Pause · Blips no mapa',description=message,type=kind or 'inform'})
 end
 local function context(id,title,options,back)
     Menu.RegisterContext({id=id,title=title,menu=back,options=options,
@@ -86,7 +86,7 @@ local function appearance()
         {type='checkbox',label='Piscar',checked=draft.flash},
         {type='checkbox',label='Ponto ativado',checked=draft.enabled},
         {type='number',label='Sprite GTA no minimapa nativo (0 a 965)',default=draft.nativeSprite,min=0,max=965,required=true,
-            description='Imagens do catálogo são exibidas no mapa Muquifo. O minimapa usa este sprite GTA, sem substituir texturas globais.'},
+            description='Imagens do catálogo são exibidas no mapa Forge. O minimapa usa este sprite GTA, sem substituir texturas globais.'},
     },function(v)
         draft.scale,draft.color,draft.alpha,draft.rotation=v[1],v[2],v[3],v[4]
         draft.display,draft.shortRange,draft.flash,draft.enabled,draft.nativeSprite=tonumber(v[5]),v[6]==true,v[7]==true,v[8]==true,v[9]

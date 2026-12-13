@@ -1,7 +1,7 @@
 ForgeMap = {}
--- Muquifo: nome real dos blips nativos, enviado por @pr_bridge/bridge/blip_names.lua
+-- Forge: nome real dos blips nativos, enviado por @pr_bridge/bridge/blip_names.lua
 -- de cada recurso. Sem isso o mapa so conhece o icone e usa o nome do catalogo.
-local blipNames = {} -- [handle] = { name = 'Quartel de Davis', resource = 'muquifo-jobs' }
+local blipNames = {} -- [handle] = { name = 'Quartel de Davis', resource = 'forge-core' }
 AddEventHandler('pr_bridge:blipName', function(blip, name, resource)
     blip = tonumber(blip)
     if not blip then return end
@@ -185,7 +185,7 @@ function ForgeMap.start()
     end)
     -- Streaming follows the viewed region without moving the player.
 end
--- Muquifo: converte um ponto da tela (0..1, relativo a janela) num ponto do
+-- Forge: converte um ponto da tela (0..1, relativo a janela) num ponto do
 -- mundo, para o duplo clique em area vazia do mapa 3D marcar o GPS.
 -- Inverso de project(): raio da camera ate o chao (plano no Z do alvo,
 -- refinado com a altura real do terreno quando ela estiver carregada).

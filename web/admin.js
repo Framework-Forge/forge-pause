@@ -2,14 +2,14 @@
 (() => {
   const copy=value=>JSON.parse(JSON.stringify(value));
   const root=document.createElement('main');root.id='admin-view';root.hidden=true;
-  root.innerHTML='<header class="admin-heading"><b class="admin-brand">M›</b><div><small>MUQUIFO · CONTROLE ADMINISTRATIVO</small><h2>Administração do Pause</h2></div><div class="admin-heading-actions"><button id="admin-parent" hidden>Voltar ao Admin Muquifo</button><button id="admin-refresh">Atualizar</button><button id="admin-back">Voltar ao Pause</button></div></header><nav id="admin-tabs" role="tablist" aria-label="Administração"></nav><section id="admin-content"></section><div class="admin-message" role="status"><span id="admin-status">Carregando administração…</span><span class="admin-dirty" id="admin-dirty"></span></div>';
+  root.innerHTML='<header class="admin-heading"><img class="pause-logo" src="assets/forge-logo.png" alt=""><div><small>FORGE · CONTROLE ADMINISTRATIVO</small><h2>Administração do Pause</h2></div><div class="admin-heading-actions"><button id="admin-parent" hidden>Voltar ao Admin Forge</button><button id="admin-refresh">Atualizar</button><button id="admin-back">Voltar ao Pause</button></div></header><nav id="admin-tabs" role="tablist" aria-label="Administração"></nav><section id="admin-content"></section><div class="admin-message" role="status"><span id="admin-status">Carregando administração…</span><span class="admin-dirty" id="admin-dirty"></span></div>';
   $('shell').append(root);
   const css=document.createElement('link');css.rel='stylesheet';css.href='admin.css';document.head.append(css);
   const S={tab:'general',settings:null,base:null,defaults:null,models:{},points:{},colors:{},position:{x:0,y:0,z:0},
     settingsRevision:0,modelRevision:0,pointRevision:0,modelDraft:null,modelId:null,modelSearch:'',modelFilter:'active',modelPage:1,
     pointDraft:null,pointId:null,pointBase:null,pointSearch:'',dirty:false,busy:false,epoch:0,parent:false};
   const content=$('admin-content');let canvas,coordinateInputs={},previewTimer,dialogOpen=false,demo,previewRevision=0;
-  const tabs={general:'Geral e mapa',theme:'Cores do layout',camera:'Câmera',models:'Ícones do catálogo',points:'Blips e zonas'};
+  const tabs={general:'Geral e mapa',theme:'Aparência',rules:'Ajuda e regras',camera:'Câmera',models:'Ícones do catálogo',points:'Blips e zonas'};
   function status(message,error=false){$('admin-status').textContent=message;$('admin-status').parentElement.dataset.error=String(error);}
   function dirty(){return S.dirty||pointDirty()||modelDirty();}
   function pointDirty(){return !!S.pointDraft&&JSON.stringify(S.pointDraft)!==JSON.stringify(S.pointBase);}
@@ -33,16 +33,16 @@
     status(`${label}: ${message}`,true);return false;
   }
   function validPanel(panel){
-    const input=panel.querySelector('input:invalid, select:invalid');
+    const input=panel.querySelector('input:invalid, select:invalid, textarea:invalid');
     return input?invalidField(input):true;
   }
   function field(parent,label,value,options,change){
     const wrapper=el('label',undefined,'admin-field'+(options.full?' admin-full':''));wrapper.append(el('span',label));
-    const input=document.createElement(options.choices?'select':'input');input.setAttribute('aria-label',label);
+    const input=document.createElement(options.choices?'select':options.multiline?'textarea':'input');input.setAttribute('aria-label',label);
     if(options.choices){for(const[v,name]of options.choices){const o=el('option',name);o.value=v;input.append(o);}}
-    else input.type=options.type||'text';
+    else if(!options.multiline)input.type=options.type||'text';
     if(input.type==='checkbox')input.checked=!!value;else input.value=value??'';
-    for(const key of ['min','max','step','maxLength'])if(options[key]!==undefined)input[key]=options[key];
+    for(const key of ['min','max','step','maxLength','pattern'])if(options[key]!==undefined)input[key]=options[key];
     input.required=options.required??input.type==='number';
     const read=()=>input.type==='checkbox'?input.checked:(input.type==='number'||input.type==='range'?Number(input.value):input.value);
     input.addEventListener(options.choices||input.type==='checkbox'?'change':'input',()=>{
@@ -102,7 +102,7 @@
     }
     trigger.setAttribute('aria-label',label);trigger.setAttribute('aria-haspopup','dialog');paintTrigger();wrapper.append(trigger);parent.append(wrapper);
   }
-  function theme(value){for(const key of ['accent','background','panel','card','border','text','muted'])if(/^#[0-9a-f]{6}$/i.test(value[key]))document.documentElement.style.setProperty('--'+key,value[key]);}
+  function theme(value, appearance){applyAppearance(appearance);for(const key of ['accent','background','panel','card','border','text','muted'])if(/^#[0-9a-f]{6}$/i.test(value[key]))document.documentElement.style.setProperty('--'+key,value[key]);}
   function confirmAction(title,message,accept='Descartar alterações'){
     if(dialogOpen)return Promise.resolve(false);
     dialogOpen=true;return new Promise(resolve=>{
@@ -116,7 +116,7 @@
     if(!demo){
       const catalog=await fetch('assets/blips.json').then(r=>r.json());
       const models={};for(const[id,v]of Object.entries(catalog.blips))models[id]={id,name:v[0],group:v[1],image:'assets/blips/'+id+'.png',disabled:false,original:true,edited:false};
-      const settings={name:config.name,subtitle:'Cidade Muquifo',theme:{accent:'#FF7A1A',background:'#0A0A0C',panel:'#121214',card:'#18181C',border:'#1F1F24',text:'#FFFFFF',muted:'#8E8E9F'},map:{mode:config.map.mode==='3d'?'3d':'gta',image:'assets/map.webp',minDistance:60,initialDistance:500,maxDistance:30000,maxPan:3000},portrait:{enabled:true,distance:1.5,side:0,height:0,fov:40,transition:300}};
+      const settings={name:config.name,subtitle:'Cidade Forge',appearance:copy(defaultAppearance),help:{title:'Ajuda & regras',introduction:''},rules:copy(config.rules),theme:{accent:'#FF7A1A',background:'#0A0A0C',panel:'#121214',card:'#18181C',border:'#1F1F24',text:'#FFFFFF',muted:'#8E8E9F'},map:{mode:config.map.mode==='3d'?'3d':'gta',image:'assets/map.webp',minDistance:60,initialDistance:500,maxDistance:30000,maxPan:3000},portrait:{enabled:true,distance:1.5,side:0,height:0,fov:40,transition:300}};
       demo={ok:true,settings:{ok:true,settings,revision:0},defaults:copy(settings),catalog:{models:{},revision:0,admin:true},points:{points:{},revision:0,admin:true,writable:true},models:Object.values(models),originalModels:copy(models),colors:{0:{name:'Branco',color:'#FFFFFF'},1:{name:'Vermelho',color:'#e03232'},2:{name:'Verde',color:'#71cb71'},4:{name:'Azul',color:'#5db6e5'},9:{name:'Amarelo',color:'#eec64e'}},position:{x:215,y:-810,z:30.7},parent:false};
     }
     return copy(demo);
@@ -158,7 +158,7 @@
   }
   function publishedSettings(value,revision){
     if(typeof config.settingsRevision==='number'&&revision<config.settingsRevision)return;
-    applyConfig({...config,name:value.name,subtitle:value.subtitle,theme:copy(value.theme),map:copy(value.map),settingsRevision:revision});
+    applyConfig({...config,name:value.name,subtitle:value.subtitle,theme:copy(value.theme),appearance:copy(value.appearance),help:copy(value.help),rules:copy(value.rules),map:copy(value.map),settingsRevision:revision});
   }
   async function save(kind,operation,id,value,revision){
     S.busy=true;root.querySelectorAll('button').forEach(b=>b.disabled=true);status('Salvando no servidor…');
@@ -179,6 +179,7 @@
   }
   function render(){
     if(!S.settings)return;
+    theme(S.settings.theme,S.settings.appearance);
     if(canvas){canvas.observer.disconnect();canvas=null;}
     const nav=$('admin-tabs');nav.replaceChildren();
     for(const[id,title]of Object.entries(tabs)){const b=button(title,()=>leaveTab(id));b.setAttribute('role','tab');b.setAttribute('aria-selected',String(S.tab===id));nav.append(b);}
@@ -186,7 +187,7 @@
     if(S.tab==='points')renderPoints();else if(S.tab==='models')renderModels();else renderSettings();indicator();
   }
   function settingChange(){
-    S.dirty=JSON.stringify(S.settings)!==JSON.stringify(S.base);theme(S.settings.theme);indicator();
+    S.dirty=JSON.stringify(S.settings)!==JSON.stringify(S.base);theme(S.settings.theme,S.settings.appearance);indicator();
     if(S.tab==='camera'&&document.body.classList.contains('admin-camera-preview')){
       clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(currentPage==='admin'&&S.tab==='camera')previewCamera();},220);
     }
@@ -210,11 +211,39 @@
       for(const[key,title,min,max]of [['minDistance','Distância mínima',30,20000],['initialDistance','Distância inicial',60,20000],['maxDistance','Distância máxima',20000,50000],['maxPan','Limite de deslocamento',0,3000]])
         field(m,title,S.settings.map[key],{type:'number',min,max,step:'any'},v=>{S.settings.map[key]=v;settingChange();});
       map.append(el('p','O editor de blips usa sempre o mapa 2D para posicionar com precisão. O mapa dos jogadores mantém o modelo selecionado acima.'));columns.append(map);
+    }else if(S.tab==='rules'){
+      const c=card('Ajuda e regras da cidade'),f=fields(c);
+      const help=S.settings.help;
+      field(f,'Título',help.title,{full:true,maxLength:60,required:true},v=>{help.title=v;settingChange();});
+      field(f,'Introdução',help.introduction,{full:true,maxLength:300,multiline:true},v=>{help.introduction=v;settingChange();});
+      const rules=S.settings.rules=Object.values(S.settings.rules || {});
+      for(const [i,rule] of rules.entries()){
+        field(f,'Regra '+(i+1),rule,{full:true,maxLength:250,multiline:true,required:true},v=>{rules[i]=v;settingChange();});
+        const remove=button('Remover regra '+(i+1),()=>{rules.splice(i,1);settingChange();render();});
+        remove.classList.add('admin-full');f.append(remove);
+      }
+      const add=button('Adicionar regra',()=>{rules.push('');settingChange();render();Array.from(content.querySelectorAll('textarea[required]')).at(-1)?.focus();});
+      add.disabled=rules.length>=30;
+      actions(c,add);columns.append(c);
     }else if(S.tab==='theme'){
       const c=card('Paleta do Pause'),f=fields(c);
       for(const[key,title]of Object.entries({accent:'Destaque',background:'Fundo',panel:'Painéis',card:'Cartões',border:'Bordas',text:'Textos',muted:'Textos secundários'}))field(f,title,S.settings.theme[key],{type:'color'},v=>{S.settings.theme[key]=v;settingChange();});
-      c.append(el('p','As cores são pré-visualizadas nesta interface. Publicar aplica o tema para todos.'));columns.append(c);
-      const sample=card('Prévia do layout');sample.append(el('p','Esta área usa as mesmas cores do Pause.'),button('Botão de destaque',()=>{},'primary'),el('p','Texto secundário e bordas acompanham os ajustes em tempo real.'));columns.append(sample);
+      const appearance=S.settings.appearance;
+      const layout=card('Logo, opacidade e tipografia'),controls=fields(layout);
+      field(controls,'Arquivo da logo PNG',appearance.logo,{full:true,maxLength:120,required:true,pattern:'assets/[a-zA-Z0-9_\\-]+[.]png'},v=>{appearance.logo=v;settingChange();});
+      layout.append(el('p','Coloque a logo em web/assets e informe o caminho, por exemplo assets/minha-logo.png.'));
+      slider(controls,'Tamanho da logo (px)',appearance.logoSize,28,80,1,v=>{appearance.logoSize=v;settingChange();});
+      const fonts=[['space','Space Grotesk'],['inter','Inter'],['condensed','Arial Narrow'],['serif','Georgia'],['mono','Consolas']];
+      for(const [key,label] of Object.entries({title:'Títulos',body:'Texto principal',secondary:'Texto secundário'})){
+        field(controls,'Fonte · '+label,appearance.fonts[key],{choices:fonts},v=>{appearance.fonts[key]=v;settingChange();});
+      }
+      for(const [key,label] of Object.entries({background:'Fundo',panel:'Painéis',card:'Cartões',border:'Bordas'})){
+        slider(controls,'Opacidade · '+label+' (%)',appearance.opacity[key],0,100,1,v=>{appearance.opacity[key]=v;settingChange();});
+      }
+      const sample=card('Prévia do layout');
+      sample.classList.add('pause-theme-sample');
+      sample.append(el('div','Texto principal','rule'),el('p','Texto secundário'),el('span','Destaque','primary'));
+      columns.append(c,layout,sample);
     }else{
       const c=card('Câmera do personagem'),f=fields(c),p=S.settings.portrait;
       field(f,'Ativar câmera do personagem',p.enabled,{type:'checkbox',full:true},v=>{p.enabled=v;settingChange();});
@@ -225,12 +254,12 @@
     const footer=el('div',undefined,'admin-actions');content.append(footer);
     footer.append(button('Salvar configurações para todos',async()=>{
       clearTimeout(previewTimer);previewRevision++;
-      if(validPanel(content)){const r=await save('settings','save',null,S.settings,S.settingsRevision);if(r){S.settings=copy(r.settings);S.base=copy(r.settings);S.settingsRevision=r.revision;S.dirty=false;publishedSettings(S.base,r.revision);theme(S.settings.theme);render();}}
-    },'primary'),button('Restaurar padrão Muquifo',async()=>{
+      if(validPanel(content)){const r=await save('settings','save',null,S.settings,S.settingsRevision);if(r){S.settings=copy(r.settings);S.base=copy(r.settings);S.settingsRevision=r.revision;S.dirty=false;publishedSettings(S.base,r.revision);theme(S.settings.theme,S.settings.appearance);render();}}
+    },'primary'),button('Restaurar padrão Forge',async()=>{
       if(await confirmAction('Restaurar o padrão?','Prepara todos os valores originais. É necessário salvar para publicar.','Preparar padrão')){S.settings=copy(S.defaults);settingChange();render();}
     }),button('Descartar ajustes locais',async()=>{
       if(S.dirty&&!await confirmAction('Descartar configurações?','As alterações ainda não publicadas serão perdidas.'))return;
-      S.settings=copy(S.base);S.dirty=false;await api('adminPreview',{kind:'restore'});document.body.classList.remove('admin-camera-preview');theme(S.base.theme);render();
+      S.settings=copy(S.base);S.dirty=false;await api('adminPreview',{kind:'restore'});document.body.classList.remove('admin-camera-preview');theme(S.base.theme,S.base.appearance);render();
     }));
   }
   function modelGrid(parent,picking=false,select){
@@ -340,7 +369,7 @@
     field(a,'Exibir em',p.display,{full:true,choices:[[2,'Mapa e minimapa'],[3,'Somente mapa'],[5,'Somente minimapa']]},v=>{p.display=Number(v);pointChanged();});
     field(a,'Sprite GTA no minimapa',p.nativeSprite,{type:'number',min:0,max:965,step:1,full:true},v=>{p.nativeSprite=v;pointChanged();});
     for(const[key,label]of [['enabled','Ponto ativado'],['shortRange','Curto alcance'],['flash','Piscar no radar']])field(a,label,p[key],{type:'checkbox',full:true},v=>{p[key]=v;pointChanged();});
-    appearance.append(el('p','O mapa Muquifo usa a imagem do catálogo. A cor GTA e o sprite nativo são aplicados no radar, sem substituir texturas de outros recursos.','admin-note'));
+    appearance.append(el('p','O mapa Forge usa a imagem do catálogo. A cor GTA e o sprite nativo são aplicados no radar, sem substituir texturas de outros recursos.','admin-note'));
     const ground=el('details');ground.open=true;ground.append(el('summary','Posição visual no mapa 3D'));editor.append(ground);const g=fields(ground);
     field(g,'Colar ao chão no mapa 3D',p.mapGround,{type:'checkbox',full:true},v=>{p.mapGround=v;pointChanged();});
     slider(g,'Ajuste de altura no mapa 3D (m)',p.mapOffset,-150,150,.05,v=>{p.mapOffset=v;pointChanged();},true,true);
@@ -376,12 +405,12 @@
     if(dialogOpen||S.busy)return false;
     if(dirty()&&!await confirmAction('Sair da administração?','As alterações ainda não publicadas serão descartadas.'))return false;
     clearTimeout(previewTimer);++S.epoch;
-    await api('adminEnd');document.body.classList.remove('admin-camera-preview');if(S.base)theme(preview?S.base.theme:config.theme);S.dirty=false;S.pointDraft=S.modelDraft=null;return true;
+    await api('adminEnd');document.body.classList.remove('admin-camera-preview');if(S.base)theme(preview?S.base.theme:config.theme,preview?S.base.appearance:config.appearance);S.dirty=false;S.pointDraft=S.modelDraft=null;return true;
   }
-  window.ForgeAdmin={allowLeave,forceClose(){clearTimeout(previewTimer);++S.epoch;S.pointDraft=S.modelDraft=null;S.dirty=false;root.hidden=true;root.querySelectorAll('dialog').forEach(d=>d.remove());dialogOpen=false;document.body.classList.remove('admin-camera-preview');if(S.base)theme(preview?S.base.theme:config.theme);}};
+  window.ForgeAdmin={allowLeave,forceClose(){clearTimeout(previewTimer);++S.epoch;S.pointDraft=S.modelDraft=null;S.dirty=false;root.hidden=true;root.querySelectorAll('dialog').forEach(d=>d.remove());dialogOpen=false;document.body.classList.remove('admin-camera-preview');if(S.base)theme(preview?S.base.theme:config.theme,preview?S.base.appearance:config.appearance);}};
   $('admin-back').addEventListener('click',()=>page('home'));
   $('admin-refresh').addEventListener('click',async()=>{if(dirty()&&!await confirmAction('Atualizar administração?','Descartar rascunhos e carregar os dados publicados mais recentes?'))return;clearTimeout(previewTimer);previewRevision++;document.body.classList.remove('admin-camera-preview');await api('adminPreview',{kind:'restore'});load();});
-  $('admin-parent').addEventListener('click',async()=>{if(dirty()&&!await confirmAction('Voltar ao Admin Muquifo?','Os rascunhos não publicados serão descartados.'))return;clearTimeout(previewTimer);const r=await api('adminEnd',{parent:true});if(r?.ok&&preview)page('home');});
+  $('admin-parent').addEventListener('click',async()=>{if(dirty()&&!await confirmAction('Voltar ao Admin Forge?','Os rascunhos não publicados serão descartados.'))return;clearTimeout(previewTimer);const r=await api('adminEnd',{parent:true});if(r?.ok&&preview)page('home');});
   document.addEventListener('keydown',e=>{if(currentPage==='admin'&&(dialogOpen||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))&&e.key!=='Escape')e.stopPropagation();},true);
   window.addEventListener('forge-admin-page',()=>{root.hidden=false;load();});
   window.addEventListener('message',e=>{

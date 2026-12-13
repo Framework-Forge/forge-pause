@@ -1,7 +1,7 @@
 Config = {}
 
 -- Configuração do administrador. Nenhuma cor ou modo de mapa é salvo pelo jogador.
-Config.ServerName = 'MUQUIFO'
+Config.ServerName = 'Forge Project'
 Config.Subtitle = 'Sua história começa aqui.'
 Config.Command = 'forgepause'
 Config.Admin = { command = 'pauseadmin', ace = 'forge.pause.admin', inheritAce = 'forge-core.admin' }
@@ -19,6 +19,12 @@ Config.Theme = {
     accent = '#FF7A1A', background = '#0A0A0C', panel = '#121214',
     card = '#18181C', border = '#1F1F24', text = '#FFFFFF', muted = '#8E8E9F'
 }
+Config.Appearance = {
+    logo = 'assets/forge-logo.png', logoSize = 48,
+    fonts = { title = 'space', body = 'inter', secondary = 'inter' },
+    opacity = { background = 82, panel = 78, card = 86, border = 72 }
+}
+Config.Help = { title = 'Ajuda & regras', introduction = '' }
 Config.Map = {
     mode = 'gta', -- 'gta': mapa 2D interativo | '3d': câmera sobre o mundo
     image = 'assets/map.webp', -- arquivo local incluído em web/assets
@@ -28,12 +34,11 @@ Config.Map = {
     maxPan = 1200.0 -- limita a câmera à região do personagem
 }
 Config.Links = {
-    { label = 'Documentação Muquifo', url = 'https://framework-forge.github.io/site/' }
+    { label = 'Documentação Forge', url = 'https://framework-forge.github.io/site/' }
 }
 Config.Rules = {
     'Respeite os outros jogadores e a equipe.',
-    'Mantenha o roleplay e siga as regras da cidade.',
-    'Personalize este texto em config.lua com as regras do seu servidor.'
+    'Mantenha o roleplay e siga as regras da cidade.'
 }
 -- Os filtros são as únicas opções de visual aplicadas por este recurso.
 -- Evite filtros que conflitem com recursos de drogas, clima ou cinematografia.
@@ -46,7 +51,7 @@ Config.Filters = {
     { label = 'Vinheta', value = 'rply_vignette' }
 }
 
--- Muquifo: blips de local fixo (lojas, postos, garagens, empregos...) so aparecem
+-- Forge: blips de local fixo (lojas, postos, garagens, empregos...) so aparecem
 -- no MINIMAPA a ate `distance` metros. No mapa grande continuam todos.
 -- Chamados, missoes, rotas de GPS e alertas piscando ficam sempre visiveis.
 Config.MinimapRange = {

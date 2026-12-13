@@ -1,3 +1,4 @@
+-- Release Forge: 0.1.5
 local REPO_OWNER = "Framework-Forge"
 local REPO_NAME = "forge-pause"
 local VERSION_CHECK = true

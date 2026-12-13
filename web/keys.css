@@ -1,4 +1,4 @@
-/* Muquifo: menu de teclas do Player Hub (mesmo layout da loadscreen, tokens do pause). */
+/* Forge: menu de teclas do Player Hub (mesmo layout da loadscreen, tokens do pause). */
 .keys-open{margin-bottom:14px;border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
 .keys-dialog{width:min(1240px,94vw);max-height:90vh;padding:0;display:none;flex-direction:column;overflow:hidden;color:var(--text);background:var(--background);border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 100px #000a}
 .keys-dialog[open]{display:flex}

@@ -57,6 +57,9 @@ pr_lib.callback.register('forge-pause:admin:save', function(source, proposed, ex
     local valid, reason = PauseSettings.validate(proposed)
     if not valid then return { ok = false, message = reason } end
     if not LoadResourceFile(GetCurrentResourceName(), 'web/' .. valid.map.image) then return { ok = false, message = 'A imagem configurada não existe em web/assets.' } end
+    if not LoadResourceFile(GetCurrentResourceName(), 'web/' .. valid.appearance.logo) then
+        return { ok = false, message = 'A logo PNG não existe em web/assets.' }
+    end
     local ok, written = pcall(pr_lib.saveJson, file, valid)
     if not ok or not written then return { ok = false, message = 'Falha ao salvar o arquivo. Nenhuma alteração foi aplicada.' } end
     current, revision = valid, revision + 1

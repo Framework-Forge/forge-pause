@@ -224,7 +224,7 @@
   stage.addEventListener('wheel', e => { if (!['gta', '3d'].includes(mode)) return; e.preventDefault(); if (mode === 'gta') { scale = Math.max(0.08, Math.min(4, scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); draw(); } else move({ zoom: e.deltaY < 0 ? -1 : 1 }); }, { passive: false });
   stage.addEventListener('dblclick', async e => {
     if (e.target.closest('button')) return;
-    // Muquifo: no mapa 3D o duplo clique em area vazia tambem marca o GPS.
+    // Forge: no mapa 3D o duplo clique em area vazia tambem marca o GPS.
     if (mode === '3d') {
       const result = await request('mapPickWaypoint', { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight });
       if (result?.ok) { waypoint = { x: result.x, y: result.y }; calculateRoute(); }

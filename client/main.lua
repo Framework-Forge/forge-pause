@@ -28,7 +28,7 @@ end
 
 local function uiConfig()
     return { name = Config.ServerName, subtitle = Config.Subtitle, theme = Config.Theme,
-        map = Config.Map, links = Config.Links, rules = Config.Rules, filters = Config.Filters, admin = canAdmin,settingsRevision=settingsRevision,
+        map = Config.Map, links = Config.Links, rules = Config.Rules, help = Config.Help, appearance = Config.Appearance, filters = Config.Filters, admin = canAdmin,settingsRevision=settingsRevision,
         keybinds = uiKeybinds(),
         blipModels = PauseBlipModels and PauseBlipModels.models or {},
         blipColors = pr_lib.fivem and pr_lib.fivem.blips and pr_lib.fivem.blips.listColors() or {} }
@@ -212,7 +212,7 @@ RegisterNUICallback('waypoint', function(data, cb)
     SetNewWaypoint(x, y)
     cb({ ok = true })
 end)
--- Muquifo: duplo clique em area vazia do mapa 3D marca o GPS no ponto clicado.
+-- Forge: duplo clique em area vazia do mapa 3D marca o GPS no ponto clicado.
 RegisterNUICallback('mapPickWaypoint', function(data, cb)
     if not opened or activePage ~= 'map' or type(data) ~= 'table' then cb({ ok = false }) return end
     local x, y = ForgeMap.pick(data.x, data.y)

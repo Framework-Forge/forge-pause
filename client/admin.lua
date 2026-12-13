@@ -5,7 +5,7 @@ local showRoot
 local parentMenu, parentResource
 
 local function notify(message, kind)
-    pr_lib.Notify({ title = 'Muquifo Pause · Administração', description = message, type = kind or 'inform' })
+    pr_lib.Notify({ title = 'Forge Pause · Administração', description = message, type = kind or 'inform' })
 end
 local function call(name, ...)
     local ok, result = pcall(pr_lib.callback.await, name, false, ...)
@@ -57,7 +57,7 @@ local function showPortrait()
     end, showRoot)
 end
 showRoot = function()
-    context('forge_pause_admin', 'Muquifo Pause · Administração', {
+    context('forge_pause_admin', 'Forge Pause · Administração', {
         { title = 'Modelo de mapa', description = ({ gta = 'GTA', image = 'Imagem', ['3d'] = '3D' })[draft.map.mode], icon = 'map', onSelect = showMap },
         { title = 'Modelos de ícones do mapa', description = 'Catálogo, prévias e IDs. Alterações salvas no próprio submenu.', icon = 'images',
             onSelect = function() PauseBlipAdmin.open('forge_pause_admin') end },
@@ -71,7 +71,7 @@ showRoot = function()
                 { type = 'input', label = 'Descrição', default = draft.subtitle, required = true, max = 100 }
             }, function(input) draft.name, draft.subtitle = input[1], input[2] end, showRoot)
         end },
-        { title = 'Restaurar padrão Muquifo', description = 'Prepara os valores de config.lua. Confirme em Salvar.', icon = 'arrow-counterclockwise', onSelect = function()
+        { title = 'Restaurar padrão Forge', description = 'Prepara os valores de config.lua. Confirme em Salvar.', icon = 'arrow-counterclockwise', onSelect = function()
             draft = PauseSettings.copy(PauseSettings.defaults)
             showRoot()
         end },

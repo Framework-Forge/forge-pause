@@ -43,3 +43,56 @@ body.map3d::before{background:linear-gradient(90deg,color-mix(in srgb,var(--back
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 /* Long balances must shrink inside their cards, never widen the root menu. */
 #root-menu{overflow-x:hidden;min-width:0}aside .stats{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0}aside .stats article{min-width:0;overflow:hidden;padding:12px 9px}aside .stats strong{font-size:clamp(10px,1vw,15px);white-space:nowrap;max-width:100%;letter-spacing:-.35px}aside .hero>div{min-width:0}aside .hero h2{overflow-wrap:anywhere}.brand strong{overflow-wrap:anywhere}
+
+/* Forge Pause layout */
+body { font-family: var(--font-body, Inter, sans-serif); }
+#shell h1, #shell h2, #shell h3, .brand strong, #admin-view h2, #admin-view h3 {
+  font-family: var(--font-title, "Space Grotesk", sans-serif);
+}
+#shell small, #shell .eyebrow, #shell .muted, #shell p, #links a, #admin-view small, #admin-view p {
+  font-family: var(--font-secondary, Inter, sans-serif);
+}
+.pause-logo {
+  display: block;
+  width: var(--logo-size, 48px);
+  height: var(--logo-size, 48px);
+  object-fit: contain;
+  object-position: center;
+  flex-shrink: 0;
+}
+body:not(.map3d):not(.admin-camera-preview)::before {
+  background: linear-gradient(112deg, color-mix(in srgb, var(--background) var(--opacity-background, 82%), transparent), transparent 68%);
+}
+#root-menu nav { gap: 2px; }
+#root-menu nav button {
+  border-radius: 0 5px 5px 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) var(--opacity-border, 72%), transparent);
+  border-inline-start: 3px solid transparent;
+  background: color-mix(in srgb, var(--panel) var(--opacity-panel, 78%), transparent);
+}
+#root-menu nav button:hover, #root-menu nav button.active {
+  border-inline-start-color: var(--accent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 22%, transparent),
+    color-mix(in srgb, var(--panel) var(--opacity-panel, 78%), transparent));
+}
+#shell aside .hero, #shell aside .stats article, #shell .rule, #shell .sub-action,
+#admin-view .pause-theme-sample .rule {
+  background: color-mix(in srgb, var(--card) var(--opacity-card, 86%), transparent);
+  border-color: color-mix(in srgb, var(--border) var(--opacity-border, 72%), transparent);
+  border-radius: 5px;
+}
+#shell .rule, .rules-intro { white-space: pre-wrap; overflow-wrap: anywhere; }
+#admin-view .pause-theme-sample {
+  background: color-mix(in srgb, var(--panel) var(--opacity-panel, 78%), transparent);
+  border-color: color-mix(in srgb, var(--border) var(--opacity-border, 72%), transparent);
+}
+#admin-view .pause-theme-sample .primary { display: inline-block; border-radius: 5px; padding: 8px 12px; }
+#admin-view textarea {
+  width: 100%; min-height: 68px; resize: vertical; padding: 10px;
+  color: var(--text); background: var(--background); border: 1px solid var(--border);
+  border-radius: 6px; font: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root-menu nav button { transition: none; }
+}

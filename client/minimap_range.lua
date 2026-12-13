@@ -1,4 +1,4 @@
--- Muquifo: blips de local fixo so aparecem no MINIMAPA perto do jogador.
+-- Forge: blips de local fixo so aparecem no MINIMAPA perto do jogador.
 -- No mapa grande (pause) eles continuam todos visiveis.
 -- Entra na regra o blip de coordenada, de curto alcance (SetBlipAsShortRange
 -- true), sem rota de GPS e sem piscar. Chamados, missoes, alertas e blips

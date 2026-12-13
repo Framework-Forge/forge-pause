@@ -95,7 +95,7 @@ local function openAdmin(menu, resource, active)
     if active and not active() then return false end
     if not result.ok then
         if active then return result.message or 'O servidor recusou a abertura do Forge Pause.' end
-        pr_lib.Notify({title='Muquifo Pause',description=result.message,type='error'})
+        pr_lib.Notify({title='Forge Pause',description=result.message,type='error'})
         return false
     end
     if not PauseMenu.isOpen() and IsNuiFocused() then pr_lib.menu.HideContext(false) end

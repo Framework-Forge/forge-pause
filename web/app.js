@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 let config = {}, preferences = {}, game = {}, player = {}, currentPage = 'home';
 const titles = { home: 'Visão geral', profile: 'Seu personagem', settings: 'Configurações', 'settings.interface': 'Interface', 'settings.audio': 'Áudio', 'settings.camera': 'Câmera', 'settings.graphics': 'Gráficos', 'settings.display': 'Tela', 'settings.keys': 'Teclas & mouse', rules: 'Ajuda & regras', map: 'Mapa da cidade' };
 Object.assign(titles, { 'settings.controller': 'Controle', 'settings.presets': 'Predefinições', 'settings.game': 'Jogo', 'settings.voice': 'Voz & rádio', 'settings.hud': 'HUD & mira', 'settings.filters': 'Filtros' });
-titles.admin='Administração do Muquifo Pause';
+titles.admin='Administração do Forge Pause';
 const symbols = { profile: '◈', map: '◎', settings: '⚙', rules: '≡' };
 const descriptions = { profile: 'Sua identidade na cidade', map: 'Encontre seu próximo destino', settings: 'Ajuste sua experiência', rules: 'Tudo para viver sua história' };
 document.querySelectorAll('nav [data-page]').forEach(button => {
@@ -158,7 +158,8 @@ function render() {
     keysButton.append(text('strong', 'Teclas'), text('small', 'Todas as teclas usadas na cidade'), text('b', '›'));
     keysButton.addEventListener('click', () => window.ForgeKeys?.open(config.keybinds));
     menu.append(keysButton);
-    config.rules.forEach((rule, i) => menu.append(text('article', String(i + 1).padStart(2, '0') + '  ' + rule, 'rule')));
+    if (config.help?.introduction) menu.append(text('p', config.help.introduction, 'rules-intro'));
+    for (const rule of Object.values(config.rules || {})) menu.append(text('article', rule, 'rule'));
   }
   else if (currentPage === 'profile') {
     readonly('Nome', player.name, 'Identidade do personagem'); readonly('Passaporte', '#' + player.id, 'ID no servidor'); readonly('Profissão', player.job, 'Informação da framework');
@@ -187,8 +188,32 @@ async function page(name) {
   if(name==='admin')window.dispatchEvent(new CustomEvent('forge-admin-page'));
 }
 function back() { if (currentPage.includes('.')) page('settings'); else if (currentPage !== 'home') page('home'); else close(); }
+const defaultAppearance = {
+  logo: 'assets/forge-logo.png', logoSize: 48,
+  fonts: { title: 'space', body: 'inter', secondary: 'inter' },
+  opacity: { background: 82, panel: 78, card: 86, border: 72 }
+};
+const pauseFonts = {
+  space: '"Space Grotesk", system-ui, sans-serif', inter: 'Inter, system-ui, sans-serif',
+  condensed: '"Arial Narrow", "Bahnschrift", sans-serif', serif: 'Georgia, serif', mono: 'Consolas, monospace'
+};
+function applyAppearance(appearance = defaultAppearance) {
+  const style = document.documentElement.style;
+  for (const [key, font] of Object.entries(appearance.fonts)) style.setProperty('--font-' + key, pauseFonts[font]);
+  for (const [key, opacity] of Object.entries(appearance.opacity)) style.setProperty('--opacity-' + key, opacity + '%');
+  style.setProperty('--logo-size', appearance.logoSize + 'px');
+  const logo = /^assets\/[a-z0-9_-]+\.png$/i.test(appearance.logo) ? appearance.logo : defaultAppearance.logo;
+  for (const img of document.querySelectorAll('.pause-logo')) {
+    img.onerror = () => { img.onerror = null; img.src = defaultAppearance.logo; };
+    if (img.getAttribute('src') !== logo) img.src = logo;
+  }
+}
 function applyConfig(value) {
   config = value;
+  applyAppearance(value.appearance);
+  titles.rules = value.help?.title || 'Ajuda & regras';
+  const label = document.querySelector('[data-page="rules"] strong');
+  if (label) label.textContent = titles.rules;
   if(config.map.mode === 'image') config = { ...config, map: { ...config.map, mode: 'gta' } };
   for (const key of ['accent', 'background', 'panel', 'card', 'border', 'text', 'muted']) if (/^#[0-9a-f]{6}$/i.test(config.theme?.[key])) document.documentElement.style.setProperty('--' + key, config.theme[key]);
   $('brand').textContent = config.name; $('admin-button').hidden = !config.admin;
@@ -231,4 +256,4 @@ window.addEventListener('message', event => {
   if (event.data?.action === 'config' && !document.body.hidden) { applyConfig(event.data.config); if(currentPage!=='admin')page(currentPage); }
   if (event.data?.action === 'close') { window.ForgeKeys?.close(); window.ForgeAdmin?.forceClose();document.body.hidden = true; document.body.classList.remove('map3d', 'map-open', 'settings-open','admin-open'); }
 });
-if (preview) show({ config: { name: 'MUQUIFO', theme: {}, map: { mode: 'image', image: 'assets/map.webp' }, admin: true, links: [], rules: ['Respeite os outros jogadores e a equipe.'], filters: [{ label: 'Original', value: 'none' }] }, preferences: { scale: 100, strength: 50, filter: 'none', options: { pedCam: 1, vehCam: 1, radio: 60, call: 60, radar: true, hud: true, lod: 1, lights: 'normal', budget: 'normal' } }, game: { voice: true, resolution: '1920 × 1080', keys: [{ label: 'Avançar', value: 'W' }], profiles: {} }, player: { name: 'Alex Morgan', id: 128, job: 'Cidadão', cash: 1250, bank: 42800 } });
+if (preview) show({ config: { name: 'FORGE', theme: {}, map: { mode: 'image', image: 'assets/map.webp' }, admin: true, links: [], rules: ['Respeite os outros jogadores e a equipe.'], filters: [{ label: 'Original', value: 'none' }] }, preferences: { scale: 100, strength: 50, filter: 'none', options: { pedCam: 1, vehCam: 1, radio: 60, call: 60, radar: true, hud: true, lod: 1, lights: 'normal', budget: 'normal' } }, game: { voice: true, resolution: '1920 × 1080', keys: [{ label: 'Avançar', value: 'W' }], profiles: {} }, player: { name: 'Alex Morgan', id: 128, job: 'Cidadão', cash: 1250, bank: 42800 } });

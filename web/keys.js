@@ -1,5 +1,5 @@
 'use strict';
-/* Muquifo: menu de teclas do Player Hub. Mesmo teclado e lista da loadscreen,
+/* Forge: menu de teclas do Player Hub. Mesmo teclado e lista da loadscreen,
    lidos de forge-loadscreen/config.json (keys + keybinds) via client/main.lua. */
 (function () {
   const k = (id, label, width = 1) => ({ id, label: label ?? id, width });
